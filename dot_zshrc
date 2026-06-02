@@ -5,10 +5,11 @@ export ZSH="$HOME/.oh-my-zsh"
 
 # ---------------------------------------------------------------------------
 # Prompt selection
-#   Default: oxide (oh-my-zsh theme) with a kube-context right prompt.
-#   Set USE_STARSHIP=1 (e.g. in ~/.env) to use the Starship prompt instead.
+#   Default: Starship. Set USE_STARSHIP=0 (e.g. in ~/.env) to fall back to the
+#   oxide oh-my-zsh theme with a kube-context right prompt.
 # ---------------------------------------------------------------------------
-if [[ -n "$USE_STARSHIP" ]] && command -v starship >/dev/null 2>&1; then
+USE_STARSHIP="${USE_STARSHIP:-1}"
+if [[ "$USE_STARSHIP" != "0" ]] && command -v starship >/dev/null 2>&1; then
   ZSH_THEME=""            # let Starship own the prompt
 else
   ZSH_THEME="oxide"
@@ -71,8 +72,8 @@ command -v zoxide >/dev/null 2>&1 && eval "$(zoxide init zsh)"
 # direnv: per-directory environment via .envrc (great for tf / kubeconfig isolation)
 command -v direnv >/dev/null 2>&1 && eval "$(direnv hook zsh)"
 
-# Prompt: Starship if enabled, otherwise oxide's kube-context right prompt.
-if [[ -n "$USE_STARSHIP" ]] && command -v starship >/dev/null 2>&1; then
+# Prompt: Starship by default, else oxide's kube-context right prompt.
+if [[ "$USE_STARSHIP" != "0" ]] && command -v starship >/dev/null 2>&1; then
   eval "$(starship init zsh)"
 else
   RPS1='$(kubectx_prompt_info)'
@@ -86,16 +87,22 @@ unset ZSH_SH
 # Colorful man pages via bat, when available.
 command -v bat >/dev/null 2>&1 && export MANPAGER="sh -c 'col -bx | bat -l man -p'"
 
-colima_json=$(colima ls -j 2>/dev/null)
-colima_status=$(echo "$colima_json" | jq -r '.status' 2>/dev/null)
+# Docker via colima (local VM daemon). These values are constant for the
+# default colima instance, so set them directly instead of probing
+# `colima ls` on every shell start (that probe cost ~0.5s per shell, × every
+# tmux pane). HOST_OVERRIDE is 127.0.0.1 because colima forwards published
+# ports to the host loopback (the old `jq .address` resolved to "null").
+export DOCKER_HOST="unix://${HOME}/.colima/default/docker.sock"
+export TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE=/var/run/docker.sock
+export TESTCONTAINERS_HOST_OVERRIDE=127.0.0.1
 
-if [[ "$colima_status" == "Running" ]]; then
-  export TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE=/var/run/docker.sock
-  export TESTCONTAINERS_HOST_OVERRIDE=$(echo "$colima_json" | jq -r '.address')
-  export DOCKER_HOST="unix://${HOME}/.colima/default/docker.sock"
-else
-  echo "⚠️ Colima is not running (status=$colima_status). Run: colima start"
-fi
+# Nudge to start colima only when docker is actually invoked and its socket is
+# down — replaces the old startup warning with zero per-shell cost.
+docker() {
+  [[ -S "${HOME}/.colima/default/docker.sock" ]] || \
+    print -u2 "⚠️ colima docker socket missing — run: colima start"
+  command docker "$@"
+}
 
 export GPG_TTY=$(tty)
 export LANG="en_US.UTF-8"

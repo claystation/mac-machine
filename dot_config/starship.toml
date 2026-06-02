@@ -1,7 +1,7 @@
 "$schema" = 'https://starship.rs/config-schema.json'
 
-# Only loaded when USE_STARSHIP=1 is set (see ~/.zshrc). Otherwise the oxide
-# oh-my-zsh theme is used. Tuned for git / kubernetes / terraform / gcloud.
+# Default prompt (see ~/.zshrc). Set USE_STARSHIP=0 to fall back to oxide.
+# Tuned for git / kubernetes / terraform / gcloud.
 
 add_newline = false
 
