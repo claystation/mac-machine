@@ -1,11 +1,21 @@
 [user]
-{{- if .git.signingKey }}
-	signingkey = {{ .git.signingKey }}
-{{- end }}
 	name = {{ .git.personal.name }}
 	email = {{ .git.personal.email }}
 [pull]
 	rebase = true
+
+# delta: syntax-highlighted, navigable diffs (brew "git-delta").
+[core]
+	pager = delta
+[interactive]
+	diffFilter = delta --color-only
+[delta]
+	navigate = true
+	line-numbers = true
+[merge]
+	conflictStyle = zdiff3
+[diff]
+	colorMoved = default
 
 [includeIf "gitdir:~/projects/"]
 	path = ~/.gitconfig-nn

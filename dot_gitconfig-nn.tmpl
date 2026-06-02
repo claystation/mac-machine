@@ -1,12 +1,14 @@
-{{ if .git.signingKey -}}
-[commit]
-	gpgsign = true
-{{ end -}}
 [user]
+	name = {{ .git.work.name }}
+	email = {{ .git.work.email }}
 {{- if .git.signingKey }}
 	signingkey = {{ .git.signingKey }}
 {{- end }}
-	name = {{ .git.work.name }}
-	email = {{ .git.work.email }}
 [pull]
 	rebase = true
+{{- if .git.signingKey }}
+[commit]
+	gpgsign = true
+[tag]
+	gpgSign = true
+{{- end }}
