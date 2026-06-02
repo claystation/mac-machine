@@ -1,0 +1,8 @@
+# oh-my-zsh custom plugins that aren't packaged in Homebrew.
+# chezmoi clones these on `apply` and refreshes them on the period below,
+# so they stay reproducible without living in git history.
+
+[".oh-my-zsh/custom/plugins/fzf-tab"]
+    type = "git-repo"
+    url = "https://github.com/Aloxaf/fzf-tab.git"
+    refreshPeriod = "168h"

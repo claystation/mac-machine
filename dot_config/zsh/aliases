@@ -1,13 +1,29 @@
-alias zshrc="vim ~/.zshrc && src ~/.zshrc"
+# Edit + apply this dotfiles repo's zshrc via chezmoi (files are chezmoi-managed).
+alias zshrc="chezmoi edit --apply ~/.zshrc"
 
 alias src=source
 
 alias vim=nvim
 
-alias ll="eza -l --icons"
-alias la="eza -al --icons"
+# --- listing (eza) -------------------------------------------------------
+alias ls="eza --icons"
+alias ll="eza -l --icons --git"
+alias la="eza -al --icons --git"
+alias lt="eza --tree --level=2 --icons --git-ignore"
+
+# --- git -----------------------------------------------------------------
+# (the omz `git` plugin already provides gst, gco, gd, gp, gl, glog, ... )
+alias lzg="lazygit"
+
+# --- kubernetes ----------------------------------------------------------
+# (the omz `kubectl` plugin provides k, kgp, kl, kpf, ... )
+alias kx="kubectx"
+alias kns="kubens"
+alias klf="stern"   # tail logs across many pods at once
+
+# --- terraform -----------------------------------------------------------
+# (the omz `terraform` plugin provides tf, tfp, tfa, tffr, tfw, tfwl, ... )
 
 alias ccu="claude update"
 
 alias gcauth="gcloud auth login --update-adc"
-

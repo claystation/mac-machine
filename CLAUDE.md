@@ -24,6 +24,7 @@ macOS dotfiles managed with [chezmoi](https://chezmoi.io). Source state lives in
 - `run_onchange_*` → re-runs when the rendered content hash changes
 - `.chezmoi.toml.tmpl` → executed on `chezmoi init`, prompts the user, writes `~/.config/chezmoi/chezmoi.toml`
 - `.chezmoiignore` → excludes paths from both `chezmoi add` and apply
+- `.chezmoiexternal.toml` → external git repos cloned into the tree on `apply` and refreshed on a period (not stored in git history). Currently the `fzf-tab` oh-my-zsh plugin.
 
 ## Bootstrap chain (current order)
 
@@ -45,6 +46,8 @@ The repo clones over HTTPS (it's public), so the SSH key script can stay in the 
 - **Claude Code CLI**: installed via Anthropic's `curl claude.ai/install.sh | bash`, **not** the brew cask.
 - **Editor**: nvim (`EDITOR=nvim` in `.zshrc`; `chezmoi edit` honours it).
 - **Shell framework**: oh-my-zsh. mise is loaded via the official oh-my-zsh `mise` plugin, not a manual `eval`.
+- **Prompt**: oxide oh-my-zsh theme by default; Starship is an opt-in alternative toggled by `USE_STARSHIP=1` (set in `~/.env`, sourced early in `.zshrc`). Starship config: `dot_config/starship.toml`.
+- **Interactive shell add-ons** are sourced *after* `oh-my-zsh.sh` in a deliberate order: `fzf-tab` (omz plugin) → `zsh-autosuggestions` → `zsh-syntax-highlighting` (must stay **last**). zoxide/direnv/fzf are wired via their own `eval`/`source` rather than omz plugins.
 - **No install scripts for internal tools** (e.g. the `workspace` CLI). Guard with `command -v` instead of attempting installation.
 
 ## Day-to-day commands

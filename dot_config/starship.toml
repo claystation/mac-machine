@@ -1,0 +1,54 @@
+"$schema" = 'https://starship.rs/config-schema.json'
+
+# Only loaded when USE_STARSHIP=1 is set (see ~/.zshrc). Otherwise the oxide
+# oh-my-zsh theme is used. Tuned for git / kubernetes / terraform / gcloud.
+
+add_newline = false
+
+format = """
+$directory\
+$git_branch$git_status\
+$kubernetes\
+$terraform\
+$gcloud\
+$cmd_duration\
+$line_break$character"""
+
+[directory]
+truncation_length = 3
+truncate_to_repo = true
+style = "bold cyan"
+
+[git_branch]
+symbol = " "
+style = "bold purple"
+
+[git_status]
+style = "bold yellow"
+
+# Always-on cluster context + namespace (disabled by default in starship).
+[kubernetes]
+disabled = false
+symbol = "☸ "
+format = '[$symbol$context( \($namespace\))]($style) '
+style = "bold blue"
+
+# Shows only in directories containing .tf / .terraform — workspace name.
+[terraform]
+symbol = "󱁢 "
+format = '[$symbol$workspace]($style) '
+style = "bold 105"
+
+# Active gcloud project (account/region omitted to keep the prompt short).
+[gcloud]
+symbol = " "
+format = '[$symbol$project]($style) '
+style = "bold blue"
+
+[cmd_duration]
+min_time = 2000
+format = "took [$duration](bold yellow) "
+
+[character]
+success_symbol = "[❯](bold green)"
+error_symbol = "[❯](bold red)"
